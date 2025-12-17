@@ -1,0 +1,26 @@
+docker rm -f mail-logs
+docker rmi -f mail-logs-app:v1
+
+docker build --no-cache -t mail-logs-app:v1 .
+docker save -o mail-logs-app_v1.tar mail-logs-app:v1
+scp mail-logs-app_v1.tar root@72.61.174.225:/root/
+ 
+scp root@72.61.174.225:/var/lib/docker/containers/b060fff7845bb9e30f4a225b6f4e42b438d782b81ad56d1b1a5a2970caebd4c5/b060fff7845bb9e30f4a225b6f4e42b438d782b81ad56d1b1a5a2970caebd4c5-json.log ./logs/rspamd-mailcow-json.log
+ docker rm -f mail-logs
+docker load -i mail-logs-app_v1.tar
+
+docker run -d \
+ -p 3000:3000 \
+ --name mail-logs \
+ -v /var/lib/docker/containers:/var/lib/docker/containers:ro \
+ mail-logs-app:v1
+
+// Get log file paths
+docker inspect -f '{{.LogPath}}' rspamd-mailcow
+docker inspect -f '{{.LogPath}}' postfix-mailcow
+docker inspect -f '{{.LogPath}}' clamd-mailcow
+
+
+
+ cd /opt/mailcow-dockerized/
+ docker compose up -d --bulid

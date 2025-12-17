@@ -1,0 +1,139 @@
+# Hostname and domain
+myhostname = gateway.errorburner.com
+mydomain = errorburner.com
+myorigin = $mydomain
+
+# Network configuration
+inet_interfaces = all
+inet_protocols = ipv4
+
+# Trust local networks and System A
+mynetworks = 127.0.0.0/8, [::1]/128, 93.127.167.172/32
+
+# Relay configuration
+relay_domains = errorburner.com
+transport_maps = hash:/etc/postfix/transport
+
+# Message size limit (50MB)
+message_size_limit = 52428800
+
+# Maximum recipients per message
+smtpd_recipient_limit = 100
+
+# TLS Configuration
+# Opportunistic TLS for outbound
+smtp_tls_security_level = may
+smtp_tls_CApath = /etc/ssl/certs
+smtp_tls_loglevel = 1
+smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
+
+
+# Opportunistic TLS for inbound
+smtpd_tls_security_level = may
+smtpd_tls_cert_file = /etc/ssl/certs/ssl-cert-snakeoil.pem
+smtpd_tls_key_file = /etc/ssl/private/ssl-cert-snakeoil.key
+smtpd_tls_loglevel = 1
+smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache
+smtpd_tls_received_header = yes
+
+# TLS protocols (disable old insecure versions)
+smtpd_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+smtp_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+smtpd_tls_mandatory_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+smtp_tls_mandatory_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+
+# SASL Configuration (not strictly needed but good to have)
+# smtpd_sasl_auth_enable = no
+# smtp_sasl_auth_enable = no
+
+# SMTP Restrictions
+smtpd_helo_required = yes
+smtpd_recipient_restrictions =
+    permit_mynetworks,
+    permit_sasl_authenticated,
+    reject_unauth_destination,
+    reject_invalid_helo_hostname,
+    reject_non_fqdn_helo_hostname,
+    reject_unknown_helo_hostname,
+    reject_non_fqdn_sender,
+    reject_non_fqdn_recipient,
+    reject_unknown_recipient_domain,
+    reject_rbl_client zen.spamhaus.org,
+    reject_rbl_client bl.spamcop.net,
+    reject_rbl_client dnsbl.sorbs.net,
+    permit
+
+smtpd_sender_restrictions =
+    permit_mynetworks,
+    permit_sasl_authenticated,
+    reject_non_fqdn_sender,
+    permit
+
+# smtpd_data_restrictions =
+#    reject_unauth_pipelining
+
+# Rspamd milter integration
+# Port 11332 is Rspamd milter proxy
+smtpd_milters = inet:rspamd:11332
+non_smtpd_milters = inet:rspamd:11332
+milter_protocol = 6
+milter_mail_macros = i {mail_addr} {client_addr} {client_name} {auth_authen}
+milter_default_action = accept
+
+milter_connect_timeout = 30s
+milter_command_timeout = 30s
+milter_content_timeout = 300s
+
+# Queue lifetime
+maximal_queue_lifetime = 1d
+bounce_queue_lifetime = 1d
+
+# Queue run frequency
+queue_run_delay = 300s
+minimal_backoff_time = 300s
+maximal_backoff_time = 1800s
+
+# ===================================
+# Performance Tuning
+# ===================================
+# Process limits
+default_process_limit = 100
+smtpd_client_connection_count_limit = 50
+smtpd_client_connection_rate_limit = 100
+
+# Timeout settings
+smtp_connect_timeout = 30s
+smtpd_timeout = 300s
+smtp_helo_timeout = 60s
+
+# ===================================
+# Anti-Spam Headers
+# ===================================
+# Add received headers
+smtpd_helo_restrictions =
+    permit_mynetworks,
+    reject_invalid_helo_hostname,
+    reject_non_fqdn_helo_hostname,
+    permit
+
+# ===================================
+# Logging
+# ===================================
+# Log to stdout for Docker
+maillog_file = /dev/stdout
+
+# ===================================
+# Other Settings
+# ===================================
+# Don't append .domain to incomplete hostnames
+append_dot_mydomain = no
+
+# Compatibility level
+compatibility_level = 3.6
+
+# Disable local delivery (we only relay)
+local_recipient_maps =
+local_transport = error:local delivery is disabled
+
+# Address extensions
+recipient_delimiter = +

@@ -1,0 +1,78 @@
+# Hostname and domain
+myhostname = gateway.errorburner.com
+mydomain = errorburner.com
+myorigin = $mydomain
+
+# Network configuration
+inet_interfaces = all
+inet_protocols = ipv4
+
+# Trust local networks and System A
+mynetworks = 127.0.0.0/8, [::1]/128, 93.127.167.172/32
+
+# Relay configuration
+relay_domains = errorburner.com
+transport_maps = hash:/etc/postfix/transport
+
+# Message size limit (50MB)
+message_size_limit = 52428800
+
+# SMTP restrictions
+smtpd_helo_required = yes
+smtpd_recipient_restrictions =
+    permit_mynetworks,
+    reject_unauth_destination,
+    reject_invalid_helo_hostname,
+    reject_non_fqdn_helo_hostname,
+    reject_unknown_helo_hostname,
+    reject_non_fqdn_sender,
+    reject_non_fqdn_recipient,
+    reject_unknown_sender_domain,
+    reject_unknown_recipient_domain,
+    reject_rbl_client zen.spamhaus.org,
+    reject_rbl_client bl.spamcop.net,
+    reject_rbl_client dnsbl.sorbs.net,
+    permit
+
+smtpd_sender_restrictions =
+    permit_mynetworks,
+    reject_non_fqdn_sender,
+    reject_unknown_sender_domain,
+    permit
+
+# Rspamd milter integration
+smtpd_milters = inet:rspamd:11332
+non_smtpd_milters = inet:rspamd:11332
+milter_protocol = 6
+milter_mail_macros = i {mail_addr} {client_addr} {client_name} {auth_authen}
+milter_default_action = accept
+
+milter_connect_timeout = 30s
+milter_command_timeout = 30s
+milter_content_timeout = 300s
+
+# Queue lifetime
+maximal_queue_lifetime = 1d
+bounce_queue_lifetime = 1d
+
+# Queue run frequency and backoff
+queue_run_delay = 300s
+minimal_backoff_time = 300s
+maximal_backoff_time = 1800s
+
+# Logging to stdout (Docker-friendly)
+maillog_file = /dev/stdout
+
+# Disable local delivery (relay only)
+local_recipient_maps =
+local_transport = error:local delivery is disabled
+
+# Avoid appending domain dots
+append_dot_mydomain = no
+
+# Compatibility level
+compatibility_level = 3.6
+
+# Address delimiter for extensions
+recipient_delimiter = +
+

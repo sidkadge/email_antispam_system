@@ -1,0 +1,102 @@
+services:
+  postfix:
+    build:
+      context: ./postfix
+      dockerfile: Dockerfile
+    container_name: gateway-postfix
+    hostname: gateway.errorburner.com
+    domainname: errorburner.com
+    ports:
+      - "25:25"
+      - "587:587"
+    environment:
+      - TZ=Asia/Kolkata
+    volumes:
+      - postfix-queue:/var/spool/postfix
+      - postfix-data:/var/lib/postfix
+      - ./postfix/main.cf:/etc/postfix/main.cf:ro
+      - ./postfix/transport:/etc/postfix/transport:ro
+    networks:
+      - mailnet
+    restart: unless-stopped
+    depends_on:
+      - rspamd
+      - redis
+    healthcheck:
+      test: ["CMD", "postfix", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  rspamd:
+    image: rspamd/rspamd:latest
+    container_name: gateway-rspamd
+    hostname: rspamd
+    ports:
+      - "11334:11334" # Web UI
+      - "11332:11332" # Milter proxy
+    volumes:
+      # Mount entire local.d and override.d directories
+      - ./rspamd/local.d:/etc/rspamd/local.d:ro
+      # - ./rspamd/override.d:/etc/rspamd/override.d:ro
+
+      # Rspamd data
+      - rspamd-data:/var/lib/rspamd
+
+      # Whitelist/blacklist maps
+      - ./rspamd/data/whitelist_from.map:/var/lib/rspamd/whitelist_from.map:ro
+      - ./rspamd/data/blacklist_from.map:/var/lib/rspamd/blacklist_from.map:ro
+      - ./rspamd/data/whitelist_ip.map:/var/lib/rspamd/whitelist_ip.map:ro
+      - ./rspamd/data/blacklist_ip.map:/var/lib/rspamd/blacklist_ip.map:ro
+
+    environment:
+      - TZ=Asia/Kolkata
+    networks:
+      - mailnet
+    restart: unless-stopped
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "rspamc", "stat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+  redis:
+    image: redis:7-alpine
+    container_name: gateway-redis
+    hostname: redis
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+    volumes:
+      - redis-data:/data
+    networks:
+      - mailnet
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+networks:
+  mailnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+
+volumes:
+  postfix-queue:
+    driver: local
+  postfix-data:
+    driver: local
+  rspamd-data:
+    driver: local
+  redis-data:
+    driver: local

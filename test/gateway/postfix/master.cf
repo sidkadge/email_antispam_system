@@ -1,0 +1,53 @@
+# ==========================================================================
+# Postfix master process configuration file
+# Complete version with postlog service for Postfix 3.x+
+# ==========================================================================
+
+# Service name  Type  Private Unpriv Chroot Wakeup Maxproc Command + args
+#              (yes) (yes)   (no)   (sec)  (num)
+# ==========================================================================
+
+# POSTLOG SERVICE - Required for Postfix 3.x+ logging
+postlog   unix-dgram n  -       n       -       1       postlog
+
+# SMTP daemon (port 25 - public internet)
+smtp      inet  n       -       n       -       -       smtpd
+  -o syslog_name=postfix/smtp
+  -o smtpd_tls_security_level=may
+  -o smtpd_recipient_restrictions=permit_mynetworks,reject_unauth_destination
+
+# Submission port (port 587 - for future use)
+submission inet n       -       n       -       -       smtpd
+  -o syslog_name=postfix/submission
+  -o smtpd_tls_security_level=encrypt
+  -o smtpd_sasl_auth_enable=no
+  -o smtpd_reject_unlisted_recipient=no
+  -o smtpd_recipient_restrictions=permit_mynetworks,reject
+  -o milter_macro_daemon_name=ORIGINATING
+
+# INTERNAL SERVICES
+pickup    unix  n       -       n       60      1       pickup
+cleanup   unix  n       -       n       -       0       cleanup
+qmgr      unix  n       -       n       300     1       qmgr
+tlsmgr    unix  -       -       n       1000?   1       tlsmgr
+rewrite   unix  -       -       n       -       -       trivial-rewrite
+bounce    unix  -       -       n       -       0       bounce
+defer     unix  -       -       n       -       0       bounce
+trace     unix  -       -       n       -       0       bounce
+verify    unix  -       -       n       -       1       verify
+flush     unix  n       -       n       1000?   0       flush
+proxymap  unix  -       -       n       -       -       proxymap
+proxywrite unix -       -       n       -       1       proxymap
+smtp      unix  -       -       n       -       -       smtp
+relay     unix  -       -       n       -       -       smtp
+  -o syslog_name=postfix/relay
+showq     unix  n       -       n       -       -       showq
+error     unix  -       -       n       -       -       error
+retry     unix  -       -       n       -       -       error
+discard   unix  -       -       n       -       -       discard
+local     unix  -       n       n       -       -       local
+virtual   unix  -       n       n       -       -       virtual
+lmtp      unix  -       -       n       -       -       lmtp
+anvil     unix  -       -       n       -       1       anvil
+scache    unix  -       -       n       -       1       scache
+

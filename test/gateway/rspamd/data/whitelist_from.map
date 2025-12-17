@@ -1,0 +1,6 @@
+# Trusted senders (never mark as spam)
+# Format: email@domain.com or @domain.com
+
+# Examples:
+# noreply@github.com
+# @trusted-partner.com

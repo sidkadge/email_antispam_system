@@ -1,0 +1,6 @@
+# Known spam senders (always reject)
+# Format: email@domain.com or @domain.com
+
+# Examples:
+# spam@badactor.com
+# @known-spam-domain.com

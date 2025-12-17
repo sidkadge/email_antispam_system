@@ -1,0 +1,89 @@
+services:
+  postfix-mailcow:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100k"
+        max-file: "10"
+        labels: "service=postfix"
+
+  rspamd-mailcow:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100k"
+        max-file: "10"
+        labels: "service=rspamd"
+
+  clamd-mailcow:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100k"
+        max-file: "10"
+        labels: "service=clamav"
+
+  rspamd-exporter:
+    build:
+      context: ./rspamd-exporter
+      dockerfile: Dockerfile
+    container_name: rspamd-exporter
+    restart: always
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - ./logs/rspamd:/logs/rspamd:z
+    environment:
+      - NODE_ENV=production
+    networks:
+      mailcow-network:
+        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
+        aliases:
+          - rspamd-exporter
+    depends_on:
+      - nginx-mailcow
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:9000/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+  
+  # mail-logs:
+  #   build: 
+  #     context: ./mail-logs-docker
+  #     dockerfile: Dockerfile
+  #   restart : always
+  #   ports:
+  #     - "9090:3000"  # Expose port 3000
+  #   volumes:
+  #     # Mount the parent Docker logs directory where all container logs are stored
+  #     - /var/lib/docker/containers:/var/lib/docker/containers:ro
+  #     # Also mount mailcow logs directory
+  #     - ./logs:/opt/mailcow-dockerized/logs:ro
+  #   networks: 
+  #     mailcow-network:
+  #       aliases:
+  #         - mail-logs
+  #   healthcheck:
+  #     test:
+  #       [
+  #         "CMD",
+  #         "wget",
+  #         "--no-verbose",
+  #         "--tries=1",
+  #         "--spider",
+  #         "http://localhost:3000/health",
+  #       ]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 5s

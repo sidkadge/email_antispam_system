@@ -1,0 +1,2246 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8" />
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <title>Mail Logs — Clean Dashboard</title>
+
+
+
+  <!-- Bootstrap + DataTables + jQuery -->
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+
+
+  <style>
+    /* ---------- MacOS Clean White UI ---------- */
+
+    :root {
+
+      --bg: #f6f8fa;
+
+      --card: #ffffff;
+
+      --muted: #6b7280;
+
+      --accent: #2b6cb0;
+      /* blue */
+
+      --soft: #e6eef9;
+
+      --shadow: 0 6px 20px rgba(20, 30, 50, 0.06);
+
+    }
+
+    html,
+
+    body {
+
+      height: 100%;
+
+      background: var(--bg);
+
+      color: #0f1724;
+
+      font-family:
+
+        -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+
+        "Helvetica Neue", Arial;
+
+    }
+
+    /* ---------- History Loader ---------- */
+
+    .history-loader {
+
+      position: absolute;
+
+      inset: 0;
+
+      background: rgba(255, 255, 255, 0.75);
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      justify-content: center;
+
+      z-index: 10;
+
+      border-radius: 12px;
+
+      backdrop-filter: blur(2px);
+
+    }
+
+
+
+    .container-fluid {
+
+      padding: 24px;
+
+      max-width: 1300px;
+
+      margin: 0 auto;
+
+    }
+
+
+
+    /* Header */
+
+    .topbar {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      gap: 12px;
+
+      margin-bottom: 20px;
+
+    }
+
+    .brand {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 12px;
+
+    }
+
+    .logo {
+
+      width: 48px;
+
+      height: 48px;
+
+      border-radius: 12px;
+
+      background: linear-gradient(180deg, #f0f6ff, #e6f0fb);
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-weight: 700;
+
+      color: var(--accent);
+
+      box-shadow: var(--shadow);
+
+      border: 1px solid rgba(43, 108, 176, 0.06);
+
+      overflow: hidden;
+
+      padding: 0;
+
+    }
+
+    .logo img {
+
+      width: 100%;
+
+      height: 100%;
+
+      object-fit: contain;
+
+    }
+
+    h1 {
+
+      font-size: 18px;
+
+      margin: 0;
+
+    }
+
+    .subtitle {
+
+      color: var(--muted);
+
+      font-size: 13px;
+
+    }
+
+
+
+    /* Controls */
+
+    .controls {
+
+      display: flex;
+
+      gap: 10px;
+
+      align-items: center;
+
+    }
+
+    .searchbox {
+
+      display: flex;
+
+      gap: 8px;
+
+      align-items: center;
+
+      background: var(--card);
+
+      padding: 8px 12px;
+
+      border-radius: 10px;
+
+      box-shadow: var(--shadow);
+
+      border: 1px solid #eef3fb;
+
+    }
+
+    .searchbox input {
+
+      border: 0;
+
+      outline: none;
+
+      background: transparent;
+
+      width: 300px;
+
+      color: #0f1724;
+
+    }
+
+
+
+    /* Logout button */
+
+    #btnLogout {
+
+      font-weight: bold;
+
+    }
+
+
+
+    /* Tabs */
+
+    .nav-pills .nav-link {
+
+      border-radius: 10px;
+
+      color: var(--muted);
+
+    }
+
+    .nav-pills .nav-link.active {
+
+      background: var(--card);
+
+      color: var(--accent);
+
+      box-shadow: var(--shadow);
+
+      border: 1px solid #eef3fb;
+
+    }
+
+
+
+    /* Cards */
+
+    .card {
+
+      background: var(--card);
+
+      border-radius: 12px;
+
+      box-shadow: var(--shadow);
+
+      border: 1px solid #eef3fb;
+
+    }
+
+    .card-header {
+
+      background: transparent;
+
+      border-bottom: 1px solid #f1f5f9;
+
+      font-weight: 600;
+
+      color: #0f1724;
+
+    }
+
+
+
+    /* Table */
+
+    table.dataTable thead th {
+
+      background: transparent;
+
+      color: #0f1724;
+
+      font-weight: 600;
+
+    }
+
+    table.dataTable tbody td {
+
+      color: #0f1724;
+
+      vertical-align: middle;
+
+    }
+
+    #tblHistory tbody tr:hover {
+
+      background: #fbfdff;
+
+      cursor: pointer;
+
+    }
+
+
+
+    /* Badges & pills */
+
+    .pill-ok {
+
+      background: linear-gradient(90deg, #e6f9ee, #d1f3dc);
+
+      color: #065f46;
+
+      padding: 6px 10px;
+
+      border-radius: 999px;
+
+      font-weight: 700;
+
+    }
+
+    .pill-warn {
+
+      background: linear-gradient(90deg, #fff7e6, #fff1d1);
+
+      color: #92400e;
+
+      padding: 6px 10px;
+
+      border-radius: 999px;
+
+      font-weight: 700;
+
+    }
+
+    .pill-bad {
+
+      background: linear-gradient(90deg, #ffe6eb, #ffd1dd);
+
+      color: #d70000;
+
+      padding: 6px 10px;
+
+      border-radius: 999px;
+
+      font-weight: 700;
+
+    }
+
+    .score-pill {
+
+      padding: 6px 10px;
+
+      border-radius: 999px;
+
+      font-weight: 700;
+
+    }
+
+
+
+    .score-low {
+
+      background: #ecfdf5;
+
+      color: #065f46;
+
+    }
+
+    .score-mid {
+
+      background: #fff7ed;
+
+      color: #92400e;
+
+    }
+
+    .score-high {
+
+      background: #fff1f2;
+
+      color: #9f1239;
+
+    }
+
+
+
+    /* Modal */
+
+    .modal-content {
+
+      border-radius: 12px;
+
+      box-shadow: var(--shadow);
+
+    }
+
+
+
+    /* File list */
+
+    .file-item {
+
+      padding: 10px;
+
+      border-radius: 8px;
+
+      border: 1px solid #f1f5f9;
+
+      margin-bottom: 8px;
+
+      background: #fff;
+
+      cursor: pointer;
+
+    }
+
+    .file-item.active {
+
+      border-color: var(--accent);
+
+      box-shadow: 0 6px 18px rgba(43, 108, 176, 0.06);
+
+    }
+
+
+
+    /* Login / hide app until login */
+
+    #mainApp {
+
+      display: none;
+
+    }
+
+    @keyframes shake {
+
+      0% {
+
+        transform: translateX(0);
+
+      }
+
+      25% {
+
+        transform: translateX(-6px);
+
+      }
+
+      50% {
+
+        transform: translateX(6px);
+
+      }
+
+      75% {
+
+        transform: translateX(-6px);
+
+      }
+
+      100% {
+
+        transform: translateX(0);
+
+      }
+
+    }
+
+    .shake {
+
+      animation: shake 0.36s;
+
+    }
+
+
+
+    @media (max-width: 900px) {
+
+      .searchbox input {
+
+        width: 140px;
+
+      }
+
+    }
+  </style>
+
+</head>
+
+
+
+<body>
+
+  <!-- LOGIN MODAL (non-closable) -->
+
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static"
+    data-bs-keyboard="false">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+      <div class="modal-content p-3">
+
+        <div class="text-center">
+
+          <img src="images/mitech.png" alt="logo" width="84" style="margin: 6px auto 8px; display: block" />
+
+          <h5 class="mb-0">Mail Logs Login</h5>
+
+          <div class="text-muted small mb-3">
+
+            Enter username & password to access dashboard
+
+          </div>
+
+        </div>
+
+
+
+        <div class="mb-2">
+
+          <input id="loginUsername" type="text" class="form-control form-control-lg" placeholder="Username" />
+
+        </div>
+
+
+
+        <div class="mb-2">
+
+          <input id="loginPassword" type="password" class="form-control form-control-lg" placeholder="Password" />
+
+        </div>
+
+
+
+        <div id="loginError" class="text-danger small mb-2" style="display: none">
+
+          Incorrect username or password — try again.
+
+        </div>
+
+
+
+        <div class="d-grid">
+
+          <button id="btnLogin" class="btn btn-primary btn-lg">Login</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MAIN APP (hidden until login) -->
+
+  <div id="mainApp">
+
+    <div class="container-fluid">
+
+      <div class="topbar">
+
+        <div class="brand">
+
+          <div class="logo">
+
+            <img src="images/mitech.png" alt="Logo" />
+
+          </div>
+
+          <div>
+
+            <h1>Mail Logs Dashboard</h1>
+
+          </div>
+
+        </div>
+
+
+
+        <div class="controls">
+
+          <div class="searchbox">
+
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+
+              <path d="M21 21l-4.35-4.35" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+
+            </svg>
+
+            <input id="globalSearch" placeholder="Quick search — from, to, subject, ip, qid..." />
+
+            <button id="clearSearch" class="btn btn-sm btn-outline-secondary">
+
+              Clear
+
+            </button>
+
+          </div>
+
+
+
+          <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#fileModal">
+
+            Browse files
+
+          </button>
+
+
+
+          <!-- 🔴 LOGOUT BUTTON ADDED -->
+
+          <button id="btnLogout" class="btn btn-danger">Logout</button>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- 🚀 NOTHING REMOVED – ALL YOUR TABLES BELOW -->
+
+
+
+      <ul class="nav nav-pills mb-3">
+
+        <li class="nav-item">
+
+          <a class="nav-link active" data-bs-toggle="pill" href="#tabHistory">History</a>
+
+        </li>
+
+        <li class="nav-item">
+
+          <a class="nav-link" data-bs-toggle="pill" href="#tabRspamd">Rspamd Logs</a>
+
+        </li>
+
+        <li class="nav-item">
+
+          <a class="nav-link" data-bs-toggle="pill" href="#tabPostfix">Postfix</a>
+
+        </li>
+
+        <li class="nav-item">
+
+          <a class="nav-link" data-bs-toggle="pill" href="#tabClamd">ClamAV</a>
+
+        </li>
+
+      </ul>
+
+
+
+      <div class="tab-content">
+
+        <!-- ===== HISTORY TAB ===== -->
+
+        <div class="tab-pane fade show active" id="tabHistory">
+
+          <div class="card mb-3">
+
+            <div class="card-body">
+
+              <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div class="d-flex gap-3 align-items-center">
+
+                  <div class="muted">
+
+                    Showing <strong id="histCount">0</strong> records
+
+                  </div>
+
+                  <input type="date" id="datePicker" class="form-control form-control-sm" style="width: 160px" />
+
+                </div>
+
+
+
+                <div class="muted tiny" id="lastUpdated">Updated: --</div>
+
+              </div>
+
+              <!-- Search filters -->
+
+              <div class="row g-2 mb-3">
+
+                <div class="col-md-3">
+
+                  <input id="filterIp" class="form-control form-control-sm" placeholder="Search IP address" />
+
+                </div>
+
+                <div class="col-md-3">
+
+                  <input id="filterFrom" class="form-control form-control-sm" placeholder="Search From" />
+
+                </div>
+
+                <div class="col-md-3">
+
+                  <input id="filterTo" class="form-control form-control-sm" placeholder="Search To" />
+
+                </div>
+
+                <div class="col-md-3">
+
+                  <input id="filterSubject" class="form-control form-control-sm" placeholder="Search Subject" />
+
+                </div>
+
+              </div>
+
+
+
+              <div class="table-responsive">
+
+                <div id="historyLoader" class="history-loader d-none">
+
+                  <div class="spinner-border text-primary" role="status"></div>
+
+                  <div class="mt-2 small text-muted">Loading history…</div>
+
+                </div>
+
+                <table id="tblHistory" class="table table-hover" style="width: 100%">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Time</th>
+
+                      <th>IP</th>
+
+                      <th>From</th>
+
+                      <th>To</th>
+
+                      <th>Subject</th>
+
+                      <th>Action</th>
+
+                      <th>Score</th>
+
+                    </tr>
+
+                  </thead>
+
+                  <tbody></tbody>
+
+                </table>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ===== RSPAMD LOGS TAB ===== -->
+
+        <div class="tab-pane fade" id="tabRspamd">
+
+          <div class="card mb-3">
+
+            <div class="card-body">
+
+              <div class="d-flex justify-content-between mb-2">
+
+                <div class="muted">Rspamd container logs (last 200)</div>
+
+                <div id="rspamdStatus" class="muted"></div>
+
+              </div>
+
+              <div class="table-responsive">
+
+                <table id="tblRspamd" class="table table-hover" style="width: 100%">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Message</th>
+
+                      <th>Stream</th>
+
+                      <th>Time</th>
+
+                    </tr>
+
+                  </thead>
+
+                  <tbody></tbody>
+
+                </table>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ===== POSTFIX TAB ===== -->
+
+        <div class="tab-pane fade" id="tabPostfix">
+
+          <div class="card mb-3">
+
+            <div class="card-body">
+
+              <div class="muted mb-2">Postfix container logs (last 200)</div>
+
+              <div class="table-responsive">
+
+                <table id="tblPostfix" class="table table-hover" style="width: 100%">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Message</th>
+
+                      <th>Stream</th>
+
+                      <th>Time</th>
+
+                    </tr>
+
+                  </thead>
+
+                  <tbody></tbody>
+
+                </table>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ===== CLAMD TAB ===== -->
+
+        <div class="tab-pane fade" id="tabClamd">
+
+          <div class="card mb-3">
+
+            <div class="card-body">
+
+              <div class="muted mb-2">ClamAV container logs (last 200)</div>
+
+              <div class="table-responsive">
+
+                <table id="tblClamd" class="table table-hover" style="width: 100%">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Message</th>
+
+                      <th>Stream</th>
+
+                      <th>Time</th>
+
+                    </tr>
+
+                  </thead>
+
+                  <tbody></tbody>
+
+                </table>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- DETAIL MODAL -->
+
+  <div class="modal fade" id="detailModal" tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+
+          <h5 class="modal-title">Email Details</h5>
+
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+
+        </div>
+
+        <div class="modal-body">
+
+          <div class="mb-3">
+
+            <div>
+
+              <strong class="me-2 muted">From:</strong>
+
+              <span id="detailFrom"></span>
+
+            </div>
+
+            <div>
+
+              <strong class="me-2 muted">To:</strong>
+
+              <span id="detailTo"></span>
+
+            </div>
+
+            <div>
+
+              <strong class="me-2 muted">Subject:</strong>
+
+              <span id="detailSubject"></span>
+
+            </div>
+
+            <div>
+
+              <strong class="me-2 muted">Date:</strong>
+
+              <span id="detailDate"></span>
+
+            </div>
+
+            <div>
+
+              <strong class="me-2 muted">QID / MsgID:</strong>
+
+              <code id="detailMsgId"></code>
+
+            </div>
+
+          </div>
+
+
+
+          <hr />
+
+
+
+          <div class="row mb-2">
+
+            <div class="col-md-6">
+
+              <div>
+
+                <strong class="me-2 muted">IP:</strong>
+
+                <span id="detailIp"></span>
+
+              </div>
+
+              <div>
+
+                <strong class="me-2 muted">Size:</strong>
+
+                <span id="detailSize"></span>
+
+              </div>
+
+              <div>
+
+                <strong class="me-2 muted">Scan Time:</strong>
+
+                <span id="detailScanTime"></span>
+
+              </div>
+
+            </div>
+
+            <div class="col-md-6 text-end">
+
+              <div>
+
+                <strong class="me-2 muted">Action:</strong>
+
+                <span id="detailAction"></span>
+
+              </div>
+
+              <div>
+
+                <strong class="me-2 muted">Score:</strong>
+
+                <span id="detailScore"></span>
+
+              </div>
+
+              <div>
+
+                <strong class="me-2 muted">Server:</strong>
+
+                <span id="detailServer"></span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <hr />
+
+
+
+          <div>
+
+            <h6 class="mb-2">Symbols</h6>
+
+            <div id="detailSymbols"></div>
+
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+
+            Close
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- FILE SELECTOR -->
+
+  <div class="modal fade" id="fileModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-scrollable">
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+
+          <h5 class="modal-title">History Files</h5>
+
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+
+        </div>
+
+        <div class="modal-body">
+
+          <input id="fileSearch" class="form-control mb-2" placeholder="Filter files..." />
+
+          <div id="fileList"></div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+
+            Close
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- bootstrap -->
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+  <script>
+
+    // ===== CONFIG =====
+
+    const APP_PASSWORD = "mitech@123"; // change if needed
+
+    const SESSION_KEY = "maillogs_logged_in";
+
+
+
+    // -------------------- Globals --------------------
+
+    let historyTable = null;
+
+    let currentRows = [];
+
+    let filesByDate = {};
+
+    let selectedFile = null;
+
+    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+
+      if (settings.nTable.id !== "tblHistory") return true;
+
+
+
+      const ipFilter = $("#filterIp").val().toLowerCase();
+
+      const fromFilter = $("#filterFrom").val().toLowerCase();
+
+      const toFilter = $("#filterTo").val().toLowerCase();
+
+      const subjectFilter = $("#filterSubject").val().toLowerCase();
+
+
+
+      const rowData = historyTable.row(dataIndex).node();
+
+      const detail = $(rowData).data("detail") || {};
+
+
+
+      const ip = (detail.ip || "").toLowerCase();
+
+      const from = JSON.stringify(detail.header_from || detail.from || "").toLowerCase();
+
+      const to = JSON.stringify(detail.header_to || detail.rcpt || detail.to || "").toLowerCase();
+
+      const subject = JSON.stringify(detail.header_subject || detail.subject || "").toLowerCase();
+
+
+
+      return (
+
+        (!ipFilter || ip.includes(ipFilter)) &&
+
+        (!fromFilter || from.includes(fromFilter)) &&
+
+        (!toFilter || to.includes(toFilter)) &&
+
+        (!subjectFilter || subject.includes(subjectFilter))
+
+      );
+
+    });
+
+
+
+    // -------------------- Helpers --------------------
+
+    function formatTime(ts) {
+
+      if (!ts) return "Unknown";
+
+
+
+      try {
+
+        let date;
+
+
+
+        // ISO string (2025-12-15T10:42:18Z)
+
+        if (typeof ts === "string" && !isNaN(Date.parse(ts))) {
+
+          date = new Date(ts);
+
+        }
+
+        // Unix timestamp (seconds)
+
+        else if (typeof ts === "number") {
+
+          date = ts < 1e12 ? new Date(ts * 1000) : new Date(ts);
+
+        }
+
+        // Fallback
+
+        else {
+
+          return ts;
+
+        }
+
+
+
+        const now = new Date();
+
+        const today = new Date(
+
+          now.getFullYear(),
+
+          now.getMonth(),
+
+          now.getDate(),
+
+        );
+
+        const yesterday = new Date(today);
+
+        yesterday.setDate(today.getDate() - 1);
+
+
+
+        // Today
+
+        if (date >= today) {
+
+          return `Today, ${date.toLocaleTimeString(undefined, {
+
+            hour: "2-digit",
+
+            minute: "2-digit",
+
+          })}`;
+
+        }
+
+
+
+        // Yesterday
+
+        if (date >= yesterday) {
+
+          return `Yesterday, ${date.toLocaleTimeString(undefined, {
+
+            hour: "2-digit",
+
+            minute: "2-digit",
+
+          })}`;
+
+        }
+
+
+
+        // Normal full date
+
+        return date.toLocaleString(undefined, {
+
+          day: "2-digit",
+
+          month: "short",
+
+          year: "numeric",
+
+          hour: "2-digit",
+
+          minute: "2-digit",
+
+          second: "2-digit",
+
+        });
+
+      } catch (e) {
+
+        return ts;
+
+      }
+
+    }
+
+
+
+    function actionPill(action) {
+
+      action = (action || "").toLowerCase();
+
+      if (action.includes("reject"))
+
+        return '<span class="pill-bad">Reject</span>';
+
+      if (action.includes("rewrite"))
+
+        return '<span class="pill-warn">Rewrite</span>';
+
+      if (action.includes("accept") || action.includes("no action"))
+
+        return '<span class="pill-ok">OK</span>';
+
+      return '<span class="pill-warn">N/A</span>';
+
+    }
+
+    function scorePill(score) {
+
+      score = isNaN(score) ? 0 : Number(score);
+
+      if (score > 5)
+
+        return `<span class="score-pill score-high">${score.toFixed(2)}</span>`;
+
+      if (score > 0)
+
+        return `<span class="score-pill score-mid">${score.toFixed(2)}</span>`;
+
+      return `<span class="score-pill score-low">${score.toFixed(2)}</span>`;
+
+    }
+
+
+
+    // -------------------- Container status --------------------
+
+    function loadContainerStatus() {
+
+      $.get("/api/containers-status")
+
+        .done((res) => {
+
+          if (!res.status) return;
+
+          const info = res.containers || {};
+
+          let html = "";
+
+          Object.keys(info).forEach((k) => {
+
+            const up = info[k].running ? "✓" : "✗";
+
+            html += `<span class="me-2 small text-muted">${k}: ${up}</span>`;
+
+          });
+
+          $("#rspamdStatus").html(html);
+
+        })
+
+        .fail(() => {
+
+          $("#rspamdStatus").text("—");
+
+        });
+
+    }
+
+
+
+    // -------------------- Dates & Files --------------------
+
+    function loadHistoryDates() {
+
+      $.get("/api/rspamd-history-dates")
+
+        .done((res) => {
+
+          if (!res.status) return;
+
+          filesByDate = res.dates || {};
+
+          let opt = '<option value="">All Dates</option>';
+
+          Object.keys(filesByDate)
+
+            .sort()
+
+            .reverse()
+
+            .forEach((d) => {
+
+              if (d !== "unknown")
+
+                opt += `<option value="${d}">${d} (${filesByDate[d].length})</option>`;
+
+            });
+
+          $("#dateSelector").html(opt);
+
+          populateFileList();
+
+        })
+
+        .fail(() => {
+
+          $("#dateSelector").html('<option value="">All Dates</option>');
+
+        });
+
+    }
+
+    function populateFileList() {
+
+      let html = "";
+
+
+
+      Object.entries(filesByDate).forEach(([d, files]) => {
+
+        files.forEach((f) => {
+
+          html += `
+
+              <div class="file-item d-flex justify-content-between align-items-center"
+
+                   data-file="${f}" data-date="${d}">
+
+
+
+                <div>
+
+                  <strong>${f}</strong>
+
+                  <div class="text-muted small">${d}</div>
+
+                </div>
+
+
+
+                <div class="d-flex gap-2">
+
+                  <!-- Select for viewing -->
+
+                <!--  <button class="btn btn-sm btn-outline-primary btnSelectFile">
+
+                    Select
+
+                  </button>  -->
+
+
+
+                  <!-- Download -->
+
+                  <!-- Download -->
+
+                  <a class="btn btn-sm btn-outline-success"
+
+                     href="${location.origin}/api/rspamd-history-download?file=${encodeURIComponent(f)}">
+
+                     Download
+
+                  </a>
+
+                </div>
+
+              </div>`;
+
+        });
+
+      });
+
+
+
+      $("#fileList").html(
+
+        html || '<div class="text-muted small">No files found</div>',
+
+      );
+
+
+
+      // Select file logic
+
+      $(document)
+
+        .off("click", ".btnSelectFile")
+
+        .on("click", ".btnSelectFile", function () {
+
+          $(".file-item").removeClass("active");
+
+          const parent = $(this).closest(".file-item");
+
+          parent.addClass("active");
+
+          selectedFile = parent.data("file");
+
+        });
+
+
+
+      // Search filter
+
+      $("#fileSearch")
+
+        .off("input")
+
+        .on("input", function () {
+
+          const q = $(this).val().toLowerCase();
+
+          $(".file-item").each(function () {
+
+            $(this).toggle($(this).text().toLowerCase().includes(q));
+
+          });
+
+        });
+
+    }
+
+    // -------------------- Load History --------------------
+
+    function loadHistory() {
+
+      const date = $("#datePicker").val();
+
+
+
+
+
+      const url = date
+
+        ? `/api/rspamd-history?date=${encodeURIComponent(date)}`
+
+        : "/api/rspamd-history";
+
+      $.get(url)
+
+        .done((res) => {
+
+          if (!historyTable)
+
+            historyTable = $("#tblHistory").DataTable({
+
+              order: [[0, "desc"]],
+
+              pageLength: 25,
+
+              responsive: true,
+
+            });
+
+          historyTable.clear();
+
+          currentRows = [];
+
+
+
+          if (!res.status) {
+
+            $("#histCount").text(0);
+
+            $("#lastUpdated").text("Error: " + (res.message || "unknown"));
+
+            historyTable.draw();
+
+            return;
+
+          }
+
+
+
+          const rows = res.rows || [];
+
+          rows.forEach((r) => {
+
+            const entry = r._fullData || r;
+
+
+
+            const from = Array.isArray(entry.header_from)
+
+              ? entry.header_from[0]
+
+              : entry.from || "N/A";
+
+
+
+            const to = Array.isArray(entry.rcpt)
+
+              ? entry.rcpt.join(", ")
+
+              : Array.isArray(entry.header_to)
+
+                ? entry.header_to[0]
+
+                : r.to || "N/A";
+
+
+
+            // 🚫 Skip watchdog / localhost system mails
+
+            if (
+
+              (from && from.toLowerCase().includes("watchdog@")) ||
+
+              (to && to.toLowerCase().includes("null@localhost"))
+
+            ) {
+
+              return;
+
+            }
+
+
+
+            const subject = Array.isArray(entry.header_subject)
+
+              ? entry.header_subject[0]
+
+              : entry.subject || "(no subject)";
+
+
+
+            const ts =
+
+              entry._timestamp ||
+
+              r.timestamp ||
+
+              (Array.isArray(entry.header_date)
+
+                ? entry.header_date[0]
+
+                : null);
+
+
+
+            const ip = entry.ip || "N/A";
+
+            const action = entry.action || r.action || "N/A";
+
+            const score = entry.score ?? r.score ?? 0;
+
+
+
+            const row = historyTable.row.add([
+
+              formatTime(ts),
+
+              ip,
+
+              from,
+
+              to,
+
+              subject,
+
+              actionPill(action),
+
+              scorePill(parseFloat(score)),
+
+            ]);
+
+
+
+            $(row.node()).data("detail", entry);
+
+            currentRows.push(entry);
+
+          });
+
+
+
+          historyTable.draw();
+
+          $("#histCount").text(res.count || currentRows.length);
+
+          $("#lastUpdated").text("Updated: " + new Date().toLocaleString());
+
+        })
+
+        .fail((err) => {
+
+          console.error("loadHistory fail", err);
+
+        });
+
+    }
+
+
+
+    // -------------------- Detail modal --------------------
+
+    function showDetail(entry) {
+
+      if (!entry) return;
+
+      $("#detailFrom").text(
+
+        Array.isArray(entry.header_from)
+
+          ? entry.header_from[0]
+
+          : entry.from || "N/A",
+
+      );
+
+      $("#detailTo").text(
+
+        Array.isArray(entry.header_to)
+
+          ? entry.header_to[0]
+
+          : Array.isArray(entry.rcpt)
+
+            ? entry.rcpt.join(", ")
+
+            : entry.to || "N/A",
+
+      );
+
+      $("#detailSubject").text(
+
+        Array.isArray(entry.header_subject)
+
+          ? entry.header_subject[0]
+
+          : entry.subject || "(no subject)",
+
+      );
+
+      $("#detailDate").text(
+
+        Array.isArray(entry.header_date)
+
+          ? entry.header_date[0]
+
+          : entry._timestamp || "Unknown",
+
+      );
+
+      $("#detailMsgId").text(entry.message_id || entry.qid || "N/A");
+
+      $("#detailIp").text(entry.ip || "N/A");
+
+      $("#detailSize").text(
+
+        entry.size ? (entry.size / 1024).toFixed(2) + " KB" : "N/A",
+
+      );
+
+      $("#detailScanTime").text((entry.scan_time || 0) + " ms");
+
+      $("#detailServer").text(entry.rspamd_server || "N/A");
+
+      $("#detailAction").html(actionPill(entry.action || "N/A"));
+
+      $("#detailScore").html(scorePill(parseFloat(entry.score ?? 0)));
+
+
+
+      // symbols
+
+      let html = "";
+
+      if (Array.isArray(entry.symbols) && entry.symbols.length) {
+
+        entry.symbols.forEach((sym) => {
+
+          html += `<div style="padding:8px;border-radius:8px;border:1px solid #f1f5f9;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+
+            <div><strong>${sym.name}</strong><div class="text-muted small">${sym.group || sym.groups?.[0] || "ungrouped"}</div></div>
+
+            <div style="font-weight:700">${(sym.score > 0 ? "+" : "") + parseFloat(sym.score || 0).toFixed(2)}</div>
+
+          </div>`;
+
+        });
+
+      } else {
+
+        html = '<div class="text-muted small">No symbols</div>';
+
+      }
+
+      $("#detailSymbols").html(html);
+
+
+
+      new bootstrap.Modal(document.getElementById("detailModal")).show();
+
+    }
+
+
+
+    // -------------------- Logs --------------------
+
+    function loadLogs(api, tableId, placeholderId) {
+
+      $.get(api + "?limit=200")
+
+        .done((res) => {
+
+          const table = $(tableId).DataTable();
+
+          table.clear();
+
+          if (!res.status) {
+
+            $(placeholderId).text("Error");
+
+            table.draw();
+
+            return;
+
+          }
+
+          res.lines.forEach((line) => {
+
+            let msg = line.log || JSON.stringify(line);
+
+            const stream = line.stream || "";
+
+            const time = line.time || "";
+
+            table.row.add([msg, stream, time]);
+
+          });
+
+          table.draw();
+
+        })
+
+        .fail((err) => console.error("loadLogs", err));
+
+    }
+
+
+
+    // -------------------- Search --------------------
+
+    function applyGlobalSearch() {
+
+      const q = $("#globalSearch").val().toLowerCase().trim();
+
+      if (!historyTable) return;
+
+      if (!q) {
+
+        $("#tblHistory tbody tr").show();
+
+        return;
+
+      }
+
+      $("#tblHistory tbody tr").each(function () {
+
+        const data = $(this).data("detail") || {};
+
+        const hay = JSON.stringify(data).toLowerCase();
+
+        $(this).toggle(hay.includes(q));
+
+      });
+
+    }
+
+
+
+    // -------------------- LOGIN HANDLING --------------------
+
+    function showLoginModalNonClosable() {
+
+      const el = document.getElementById("loginModal");
+
+      const modal = new bootstrap.Modal(el, {
+
+        backdrop: "static",
+
+        keyboard: false,
+
+      });
+
+      modal.show();
+
+      return modal;
+
+    }
+
+    function unlockUI() {
+
+      sessionStorage.setItem(SESSION_KEY, "1");
+
+      document.getElementById("mainApp").style.display = "block";
+
+
+
+      const el = document.getElementById("loginModal");
+
+      const modalEl = bootstrap.Modal.getInstance(el);
+
+      if (modalEl) modalEl.hide();
+
+      el.style.display = "none";
+
+    }
+
+
+
+    function failLoginVisual() {
+
+      $("#loginError").show();
+
+      const box = document.querySelector("#loginModal .modal-content");
+
+      box.classList.add("shake");
+
+      setTimeout(() => box.classList.remove("shake"), 400);
+
+    }
+
+
+
+    async function tryLogin() {
+
+      const username = $("#loginUsername").val().trim();
+
+      const password = $("#loginPassword").val().trim();
+
+
+
+      if (!username || !password) return failLoginVisual();
+
+
+
+      try {
+
+        const res = await fetch("http://14.96.44.40:3000/api/simplelogin", {
+
+          method: "POST",
+
+          headers: { "Content-Type": "application/json" },
+
+          body: JSON.stringify({ username, password }),
+
+        });
+
+
+
+        const data = await res.json();
+
+
+
+        if (data.success) {
+
+          unlockUI();
+
+          loadContainerStatus();
+
+          loadHistoryDates();
+
+          loadHistory();
+
+          loadLogs("/api/rspamd-logs", "#tblRspamd", "#rspamdStatus");
+
+          loadLogs("/api/postfix-logs", "#tblPostfix", "#postfixStatus");
+
+          loadLogs("/api/clamd-logs", "#tblClamd", "#clamdStatus");
+
+        } else {
+
+          failLoginVisual();
+
+        }
+
+      } catch (e) {
+
+        console.error("Login error:", e);
+
+        failLoginVisual();
+
+      }
+
+    }
+
+    $(document).on("click", "#btnLogin", tryLogin);
+
+    $("#loginPassword, #loginUsername").on("keypress", function (e) {
+
+      if (e.key === "Enter") tryLogin();
+
+    });
+
+    // -------------------- LOGOUT HANDLER --------------------
+
+    $(document).on("click", "#btnLogout", function () {
+
+      sessionStorage.removeItem(SESSION_KEY);
+
+      $("#mainApp").hide();
+
+      $("#loginPassword").val("");
+
+      $("#loginError").hide();
+
+      showLoginModalNonClosable();
+
+    });
+
+
+
+    // -------------------- Init --------------------
+
+    $(document).ready(function () {
+
+      // Init DataTables
+
+      historyTable = $("#tblHistory").DataTable({
+
+        order: [[0, "desc"]],
+
+        pageLength: 25,
+
+      });
+
+      $("#tblRspamd").DataTable({ order: [], pageLength: 25 });
+
+      $("#tblPostfix").DataTable({ order: [], pageLength: 25 });
+
+      $("#tblClamd").DataTable({ order: [], pageLength: 25 });
+
+      // 🔍 History column search fields
+
+      $("#filterIp, #filterFrom, #filterTo, #filterSubject").on("input", function () {
+
+        historyTable.draw();
+
+      });
+
+
+
+
+
+      // Row click for detail
+
+      $(document).on("click", "#tblHistory tbody tr", function () {
+
+        const entry = $(this).data("detail");
+
+        if (entry) showDetail(entry);
+
+      });
+
+
+
+      // Controls
+
+      $("#clearSearch").on("click", function () {
+
+        $("#globalSearch").val("");
+
+        applyGlobalSearch();
+
+      });
+
+      $("#globalSearch").on("input", applyGlobalSearch);
+
+      $("#datePicker").on("change", loadHistory);
+
+
+
+      $("#selectFile").on("click", function () {
+
+        if (!selectedFile) {
+
+          alert("Please select a file");
+
+          return;
+
+        }
+
+        const date = $(`[data-file="${selectedFile}"]`).data("date");
+
+        $("#dateSelector").val(date).trigger("change");
+
+        bootstrap.Modal.getInstance(
+
+          document.getElementById("fileModal"),
+
+        ).hide();
+
+      });
+
+
+
+      // Login behavior
+
+      const already = sessionStorage.getItem(SESSION_KEY);
+
+      if (already === "1") {
+
+        document.getElementById("mainApp").style.display = "block";
+
+
+
+        loadContainerStatus();
+
+        loadHistoryDates();
+
+        loadHistory();
+
+        loadLogs("/api/rspamd-logs", "#tblRspamd", "#rspamdStatus");
+
+        loadLogs("/api/postfix-logs", "#tblPostfix", "#postfixStatus");
+
+        loadLogs("/api/clamd-logs", "#tblClamd", "#clamdStatus");
+
+      } else {
+
+        const loginModalInstance = showLoginModalNonClosable();
+
+
+
+        setTimeout(
+
+          () => document.getElementById("loginPassword").focus(),
+
+          250,
+
+        );
+
+
+
+        $("#btnLogin").on("click", function () {
+
+          const pass = $("#loginPassword").val().trim();
+
+          if (pass === APP_PASSWORD) {
+
+            unlockUI();
+
+            loadContainerStatus();
+
+            loadHistoryDates();
+
+            loadHistory();
+
+            loadLogs("/api/rspamd-logs", "#tblRspamd", "#rspamdStatus");
+
+            loadLogs("/api/postfix-logs", "#tblPostfix", "#postfixStatus");
+
+            loadLogs("/api/clamd-logs", "#tblClamd", "#clamdStatus");
+
+          } else {
+
+            failLoginVisual();
+
+          }
+
+        });
+
+
+
+        $("#loginPassword").on("keypress", function (e) {
+
+          if (e.key === "Enter") $("#btnLogin").click();
+
+        });
+
+      }
+
+
+
+      // periodic refreshes
+
+      setInterval(() => {
+
+        if (sessionStorage.getItem(SESSION_KEY) === "1") {
+
+          loadContainerStatus();
+
+          loadLogs("/api/rspamd-logs", "#tblRspamd", "#rspamdStatus");
+
+          loadLogs("/api/postfix-logs", "#tblPostfix", "#postfixStatus");
+
+          loadLogs("/api/clamd-logs", "#tblClamd", "#clamdStatus");
+
+        }
+
+      }, 5000);
+
+
+
+      setInterval(() => {
+
+        if (sessionStorage.getItem(SESSION_KEY) === "1") {
+
+          loadHistoryDates();
+
+          loadHistory();
+
+        }
+
+      }, 30000);
+
+    });
+
+  </script>
+
+</body>
+
+</html>

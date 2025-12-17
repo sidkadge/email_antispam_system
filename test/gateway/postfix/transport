@@ -1,0 +1,2 @@
+# Transport map - routes mail to System A (Mailu)
+errorburner.com    smtp:[93.127.167.172]:25

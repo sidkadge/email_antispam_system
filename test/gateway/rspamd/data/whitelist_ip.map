@@ -1,0 +1,8 @@
+# Trusted IP addresses (never mark as spam)
+# Format: IP or CIDR
+
+# System A
+93.127.167.172
+
+# Examples:
+# 203.0.113.0/24
